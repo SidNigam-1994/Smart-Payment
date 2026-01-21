@@ -22,7 +22,8 @@ dummy-app/
 │   │   │   └── oauth.py       # OAuth implementation
 │   │   ├── payment/           # HIGH RISK - payment processing
 │   │   │   ├── processor.py   # Payment logic
-│   │   │   └── stripe.py      # Stripe integration
+│   │   │   ├── stripe.py      # Stripe integration
+│   │   │   └── validation.py  # NEW: Card validation utilities
 │   │   ├── users/             # MEDIUM RISK - user management
 │   │   │   ├── crud.py        # CRUD operations
 │   │   │   └── models.py      # User models
@@ -30,6 +31,7 @@ dummy-app/
 │   │       ├── helpers.py     # Simple helpers
 │   │       └── validators.py  # Input validators
 │   ├── tests/                 # Test files
+│   │   └── test_validation.py # NEW: Tests for validation module
 │   └── requirements.txt
 ├── frontend/                  # React frontend
 │   ├── src/
@@ -41,6 +43,20 @@ dummy-app/
 │   └── package.json
 └── README.md
 ```
+
+## Recent Changes
+
+### Feature: Payment Validation Enhancement
+- **Added**: New `validation.py` module with comprehensive payment validation
+- **Updated**: `processor.py` now includes a `/validate-card` endpoint
+- **Added**: Unit tests for validation logic
+- **Improvements**:
+  - Card number validation using Luhn algorithm
+  - Card brand detection (Visa, Mastercard, Amex, Discover)
+  - CVV validation based on card type
+  - Expiry date validation
+  - Amount and currency validation
+  - Card number sanitization for secure logging
 
 ## Risk Levels by Module
 

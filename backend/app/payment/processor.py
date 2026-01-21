@@ -18,6 +18,7 @@ import hashlib
 import random
 import os
 from dotenv import load_dotenv
+from .validation import PaymentValidator, validate_payment_request
 
 # Load environment variables from .env file
 load_dotenv()
@@ -279,3 +280,36 @@ async def payment_webhook(payload: dict):
     except:
         # INTENTIONAL: Swallowing webhook errors
         return {"received": True}
+
+
+@router.post("/validate-card")
+async def validate_card_endpoint(
+    card_number: str,
+    exp_month: int,
+    exp_year: int,
+    cvv: str
+):
+    """
+    New endpoint to validate card details before processing payment.
+    This helps reduce failed payment attempts.
+    """
+    validator = PaymentValidator()
+    
+    # Validate card number
+    is_valid, card_brand = validator.validate_card_number(card_number)
+    if not is_valid:
+        raise HTTPException(status_code=400, detail="Invalid card number")
+    
+    # Validate expiry
+    if not validator.validate_expiry_date(exp_month, exp_year):
+        raise HTTPException(status_code=400, detail="Card is expired or invalid expiry date")
+    
+    # Validate CVV
+    if not validator.validate_cvv(cvv, card_brand):
+        raise HTTPException(status_code=400, detail="Invalid CVV for card type")
+    
+    return {
+        "valid": True,
+        "card_brand": card_brand,
+        "masked_number": validator.sanitize_card_number(card_number)
+    }
