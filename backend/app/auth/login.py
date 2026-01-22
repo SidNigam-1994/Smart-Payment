@@ -197,3 +197,56 @@ def check_admin_access(token: str) -> bool:
         return False
     except:
         return False
+
+
+@router.post("/register")
+async def register_user(username: str, password: str, email: str):
+    """
+    User registration with XSS vulnerability
+    VULNERABILITY: No input sanitization
+    """
+    # VULNERABILITY: XSS - No HTML escaping
+    if username and password and email:
+        # BUG: No validation
+        user_id = len(users_db) + 1
+        
+        # VULNERABILITY: Storing plain text password
+        users_db[username] = {
+            "password": password,
+            "role": "user",
+            "email": email,  # VULNERABILITY: Not sanitized
+            "user_id": user_id
+        }
+        
+        # VULNERABILITY: Eval on user input
+        try:
+            # DANGEROUS: Evaluating user input
+            eval(f"print('User {username} registered')")
+        except:
+            pass
+        
+        return {
+            "message": f"User {username} registered successfully",  # XSS risk
+            "user_id": user_id
+        }
+    
+    raise HTTPException(status_code=400, detail="Invalid input")
+
+
+@router.get("/user/{username}")
+async def get_user_profile(username: str):
+    """
+    Get user profile with information disclosure
+    VULNERABILITY: Information disclosure
+    """
+    if username in users_db:
+        user = users_db[username]
+        # VULNERABILITY: Exposing password in response
+        return {
+            "username": username,
+            "password": user["password"],  # CRITICAL: Password exposure
+            "role": user["role"],
+            "email": user.get("email", "")
+        }
+    
+    raise HTTPException(status_code=404, detail="User not found")
